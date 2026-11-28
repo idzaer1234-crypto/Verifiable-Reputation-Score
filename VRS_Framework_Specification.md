@@ -114,7 +114,7 @@ Each dimension has a unique **alpha value** that determines the strength of the 
 
 **Purpose:** Verifies user attention and engagement with zkPass by checking if users follow or join zkPass official channels. This dimension rewards balanced participation across multiple verified platforms.
 
-> **Note:** The verification methods described below represent proposed requirements based on the VRS framework design. Actual zkPass attestation schemas, data providers, and proof circuits are implementation-specific and should be linked from the associated zkPass integration layer. See the [Platform Reference](#platform-reference-section) for the complete canonical platform map.
+> **Note:** The verification methods described below represent proposed requirements based on the VRS framework design. Actual zkPass attestation schemas, data providers, and proof circuits are implementation-specific and should be linked from the associated zkPass integration layer. See the [Platform Reference](#platform-reference) for the complete canonical platform map.
 
 ### Cross-Datasource Weights
 
@@ -189,7 +189,23 @@ The table below summarizes the platforms applicable to the POA dimension, derive
 
 > **Note:** This is a POA-specific summary. The complete canonical global platform reference (including POH, POR, POC dimensions and all platforms) is provided in the Scoring Methodology section beginning at "Step 3: Dimension Scoring (Cross-Datasource Weights)". Any platform-to-dimension mappings for other dimensions should reference that canonical table.
 
-### Platform Reference (Canonical - Repository Global Table)
+### POA Platform Summary (Derived from Canonical Global Table)
+
+The table below summarizes the platforms applicable to the POA dimension, derived from the repository's **canonical global platform reference** located in the "## Platform Reference" section at the end of this document.
+
+| Platform | Used In Dimensions | Notes |
+|----------|-------------------|-------|
+| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
+| **Discord** | POA | Community engagement verification |
+| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
+
+> **Note:** This is a POA-specific summary. The complete canonical global platform reference is provided in the "## Platform Reference" section at the end of this document. That table is the authoritative source for all platform-to-dimension mappings across all VRS dimensions (POA, POH, POSL, POSY, POC). Any platform-to-dimension mappings for other dimensions should reference that canonical table.
+
+--- 
+
+## Platform Reference
+
+### Platform-to-Dimension Mapping
 
 | Platform | Used In Dimensions | Notes |
 |----------|-------------------|-------|
@@ -197,12 +213,26 @@ The table below summarizes the platforms applicable to the POA dimension, derive
 | **Discord** | POA | Community engagement verification |
 | **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
 | **Binance** | POH, POR | KYC + account age (POH), Asset value (POR) |
+| **OKX** | POH, POR | KYC + account age (POH), Asset value (POR) |
+| **Coinbase** | POH | KYC verification only |
+| **Kraken** | POR | Financial solvency only |
+| **PayPal** | POR | Traditional finance solvency |
+| **LinkedIn** | POH, POSY | Account verification (POH), Connections (POSY) |
+| **Facebook** | POH | Identity verification only |
 | **GitHub** | POSL | Code contributions and verified repositories |
-| **Reddit** | POC | Content creation and community engagement |
-| **Medium** | POC | Published articles and stories |
-| **YouTube** | POA, POSY | Video content and channel engagement |
+| **Duolingo** | POSL | Learning consistency |
+| **Kaggle** | POSL | Data science expertise |
+| **Stack Overflow** | POSL | Technical community reputation |
+| **LeetCode** | POSL | Algorithm problem-solving |
+| **TikTok** | POSY | Social media presence |
+| **YouTube** | POSY | Content creator metrics |
+| **Medium** | POC | Long-form content creation |
+| **Reddit** | POC | Community contributions |
+| **Quora** | POC | Q&A contributions |
+| **Tumblr** | POC | Blogging and creative expression |
+| **Unsplash** | POC | Photography and visual content |
 
-> **Important:** The complete canonical global platform reference above supersedes any POA-specific summaries. All platform-to-dimension mappings must reference this complete table for consistency across the VRS framework.
+> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all dimensions (POA, POH, POSL, POSY, POC) must reference this table. The POA-specific summary above is derived from this table and should not be used as the primary reference for dimensions other than POA.
 
 ---
 
