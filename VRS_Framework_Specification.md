@@ -112,40 +112,84 @@ Each dimension has a unique **alpha value** that determines the strength of the 
 
 **Alpha:** 1.6 (higher penalty for missing data sources)
 
-**Purpose:** Verifies user attention and engagement with zkPass by checking if users follow or join zkPass official channels.
+**Purpose:** Verifies user attention and engagement with zkPass by checking if users follow or join zkPass official channels. This dimension rewards balanced participation across multiple verified platforms.
+
+> **Note:** The verification methods described below represent proposed requirements based on the VRS framework design. Actual zkPass attestation schemas, data providers, and proof circuits are implementation-specific and should be linked from the associated zkPass integration layer. See the [Platform Reference](#platform-reference) for the complete canonical platform map.
 
 ### Cross-Datasource Weights
 
-| Platform | Dimension Weight | Feature Count |
-|----------|-----------------|---------------|
-| Twitter (X) | 40% | 1 |
-| Discord | 40% | 1 |
-| Instagram | 20% | 1 |
+| Platform | Dimension Weight | Feature Count | Penalty if Missing |
+|----------|-----------------|---------------|-------------------|
+| Twitter (X) | 40% | 1 (Follow) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
+| Discord | 40% | 1 (Join server) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
+| Instagram | 20% | 1 (Follow) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
+
+**Alpha Factor:** 1.6 controls the coverage-penalty severity. The complete penalty expression is: `coverage^(alpha - 1)`, where `coverage` is the sum of weights for all attested platforms (as decimals in [0,1]). When all three platforms are attested, coverage = 1.0 and no penalty applies.
 
 ### Platform-Specific Properties & Internal Weights
 
+> **Implementation Status:** The following property definitions are proposed framework requirements. Actual zkPass proof circuits, attestation schemas, and data provider integrations are outside the scope of this specification and should be developed/configured in the connected zkPass implementation layer.
+
 #### Twitter (X) - 40% of POA
-| Property | Type | Internal Weight | Cap/Gamma | Description |
-|----------|------|----------------|-----------|-------------|
-| Following zkPass official account | Boolean | 100% | - | User is following @zkPass on Twitter |
+| Property | Type | Internal Weight | Description |
+|----------|------|----------------|-------------|
+| Following zkPass official account | Boolean | 100% | User is following `@zkPass` on Twitter/X |
+
+**Verification (Proposed):** Provide zkPass proof of following `@zkPass` account. Actual attestation circuit and query definition should be implemented in the zkPass connector for Twitter. See [zkPass platform integrations](https://zkpass.xyz/integrations) for reference architectures.
 
 #### Discord - 40% of POA
-| Property | Type | Internal Weight | Cap/Gamma | Description |
-|----------|------|----------------|-----------|-------------|
-| Member of zkPass server | Boolean | 100% | - | User has joined the zkPass Discord server |
+| Property | Type | Internal Weight | Description |
+|----------|------|----------------|-------------|
+| Member of zkPass server | Boolean | 100% | User has joined the official zkPass Discord server |
+
+**Verification (Proposed):** Provide zkPass proof of server membership with readable role/permissions confirming zkPass affiliation. Role/permission checks should be implemented via the zkPass Discord connector.
 
 #### Instagram - 20% of POA
-| Property | Type | Internal Weight | Cap/Gamma | Description |
-|----------|------|----------------|-----------|-------------|
-| Following zkPass official account | Boolean | 100% | - | User is following zkPass on Instagram |
+| Property | Type | Internal Weight | Description |
+|----------|------|----------------|-------------|
+| Following zkPass official account | Boolean | 100% | User is following `@zkpass` on Instagram |
 
----
+**Verification (Proposed):** Provide zkPass proof of following the official `@zkpass` account. Handle must be exact match (case-insensitive). Instagram handle validation should be implemented via the zkPass Instagram connector.
 
-## POH - Proof of Humanity
+### Coverage Penalty Calculation (Consistent Convention)
 
-**Alpha:** 1.2 (lower penalty encourages diverse verification methods)
+The POA score applies a coverage penalty when not all platforms are attested. **Convention: all weights are decimals in [0,1], and coverage is the sum of attested platform weights.**
 
-**Purpose:** Validates that the user is a real human through KYC-verified accounts and established social media profiles with account history.
+1. **Calculate aggregated platform score:** Sum of (platform score × platform weight) for all attested platforms, where platform score ∈ [0,1] (e.g., 100% following = 1.0)
+2. **Calculate coverage:** Sum of platform weights for all attested platforms. Maximum coverage = 1.0 (100%) when all platforms attested.
+3. **Apply penalty:** `Aggregated Score × coverage^(alpha - 1) × 100`
+   - When coverage = 1.0: penalty = 1.0^(1.6-1) = 1.0 (no penalty)
+   - When coverage < 1.0: penalty reduces the score non-linearly
+4. **Maximum score:** 100 points (achieved when all platforms attested and coverage = 1.0)
+
+**Example - Missing Instagram (coverage = 0.40 + 0.40 = 0.80):**
+- Twitter: Score 1.0 × Weight 0.40 = 0.40
+- Discord: Score 1.0 × Weight 0.40 = 0.40
+- Instagram: Not attested (weight 0.20 missing)
+- Aggregated Score = 0.40 + 0.40 = 0.80
+- Coverage = 0.80 (missing Instagram's 0.20)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
+- **Final POA Score = 0.80 × 0.87 × 100 = 70 points**
+
+**Example - All Platforms Attested (coverage = 0.40 + 0.40 + 0.20 = 1.00):**
+- Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
+- Coverage = 1.00
+- Coverage Penalty = 1.00^(1.6-1) = 1.00^0.6 = 1.0 (no penalty)
+- **Final POA Score = 1.00 × 1.00 × 100 = 100 points**
+
+### POA Platform Summary (Derived from Canonical Global Table)
+
+The table below summarizes the platforms applicable to the POA dimension, derived from the repository's **canonical global platform reference** located in the "## Platform Reference" section at the end of this document.
+
+| Platform | Used In Dimensions | Notes |
+|----------|-------------------|-------|
+| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
+| **Discord** | POA | Community engagement verification |
+| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
+
+> **Note:** This is a POA-specific summary. The complete canonical global platform reference is provided in the "## Platform Reference" section at the end of this document. That table is the authoritative source for all platform-to-dimension mappings across all VRS dimensions (POA, POH, POSL, POSY, **POR**, POC). Any platform-to-dimension mappings for other dimensions should reference that canonical table.
+
+--- 
 
 ### Cross-Datasource Weights
 
@@ -438,13 +482,24 @@ Dimension Score = Aggregated Score × (Coverage Penalty) × 100
 **Formula:** `Aggregated Score = Σ(Platform Score × Cross-Datasource Weight)` for all platforms with attestations
 
 **Where:**
-- **Cross-Datasource Weight** = The dimension weight assigned to each platform
-- **Coverage Penalty** = (Weighted Coverage)^(alpha - 1)
-- **Weighted Coverage** = Sum of cross-datasource weights for platforms with attestations
+- **Cross-Datasource Weight** = The dimension weight assigned to each platform (decimal in [0,1])
+- **Weighted Coverage** = Sum of cross-datasource weights for platforms with attestations. Maximum = 1.0 (100%) when all platforms attested.
+- **Coverage Penalty** = `Weighted Coverage^(alpha - 1)`
+  - When Weighted Coverage = 1.0: penalty = 1.0 (no penalty)
+  - When Weighted Coverage < 1.0: penalty reduces the score non-linearly
 - **Alpha** = Penalty exponent (dimension-specific, ranges from 1.2 to 1.6)
 
-> **Cross-datasource weights** must sum to 100% within each dimension.
+> **Cross-datasource weights** must sum to 1.0 (100%) within each dimension when all platforms are accounted for. Example: Twitter 0.40 + Discord 0.40 + Instagram 0.20 = 1.0.
 
+**Example - Missing Instagram (Weighted Coverage = 0.40 + 0.40 = 0.80):**
+- Aggregated Score = 0.40 + 0.40 = 0.80 (Twitter + Discord contributions)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
+- **Dimension Score = 0.80 × 0.87 × 100 = 70 points**
+
+**Example - All Platforms Attested (Weighted Coverage = 0.40 + 0.40 + 0.20 = 1.00):**
+- Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
+- Coverage Penalty = 1.00^(1.6-1) = 1.00^0.6 = 1.0 (no penalty)
+- **Dimension Score = 1.00 × 1.00 × 100 = 100 points**
 ### Why the Penalty Matters
 The penalty encourages users to provide attestations across **multiple platforms** rather than focusing on just one. Higher alpha = stronger penalty for incomplete coverage.
 
@@ -462,22 +517,16 @@ The penalty encourages users to provide attestations across **multiple platforms
 **Step 2 - Dimension Scoring (using cross-datasource weights):**
 - Twitter Platform Score: 100% × Cross-Datasource Weight: 40% = 0.40
 - Discord Platform Score: 100% × Cross-Datasource Weight: 40% = 0.40
-- Instagram: Not attested (would be 20%)
+- Instagram: Not attested (weight 0.20 missing)
 
-**Step 3 - Apply Coverage Penalty:**
+**Step 3 - Apply Coverage Penalty (consistent decimal convention):**
 - Aggregated Score = 0.40 + 0.40 = 0.80
-- Weighted Coverage = 40% + 40% = 80% (missing Instagram's 20%)
-- Coverage Penalty = 0.8^(1.6-1) = 0.8^0.6 ≈ 0.87
+- Weighted Coverage = 0.40 + 0.40 = 0.80 (missing Instagram's 0.20)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
 - **Final POA Score = 0.80 × 0.87 × 100 = 70 points**
 
 **If all three platforms were attested:**
 - Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
-- Weighted Coverage = 100%
-- Coverage Penalty = 1.0^0.6 = 1.0 (no penalty)
-- **Final POA Score = 1.00 × 1.0 × 100 = 100 points**
-
----
-
 ## Platform Reference
 
 ### Platform-to-Dimension Mapping
@@ -494,7 +543,7 @@ The penalty encourages users to provide attestations across **multiple platforms
 | **PayPal** | POR | Traditional finance solvency |
 | **LinkedIn** | POH, POSY | Account verification (POH), Connections (POSY) |
 | **Facebook** | POH | Identity verification only |
-| **GitHub** | POSL | Highest weight in skill dimension |
+| **GitHub** | POSL | Code contributions and verified repositories |
 | **Duolingo** | POSL | Learning consistency |
 | **Kaggle** | POSL | Data science expertise |
 | **Stack Overflow** | POSL | Technical community reputation |
@@ -507,88 +556,9 @@ The penalty encourages users to provide attestations across **multiple platforms
 | **Tumblr** | POC | Blogging and creative expression |
 | **Unsplash** | POC | Photography and visual content |
 
----
+> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all VRS dimensions (POA, POH, POSL, POSY, **POR**, POC) must reference this table. This table contains 22 platforms across **6 core dimensions** (POA, POH, POSL, POSY, **POR**, POC). **Yapper is the 7th separate component** that integrates Twitter/X engagement scores via the Yapper API, distinct from the 6 dimension tables above.
 
-## Final VRS Calculation
+**Alpha:** 1.2 (lower penalty encourages diverse verification methods)
 
-### Aggregating Dimensions into Your Verifiable Reputation Score
+**Purpose:** Validates that the user is a real human through KYC-verified accounts and established social media profiles with account history.
 
-The final **Verifiable Reputation Score (VRS)** combines all six dimensions plus the Yapper social score into a single 0-100 metric:
-
-```
-VRS = Σ(Dimension Score × Dimension Weight) + (Yapper Score × Yapper Weight)
-```
-
-### Component Weights
-
-| Component | Weight Formula | Typical Weight | Contribution Range |
-|-----------|----------------|----------------|-------------------|
-| POA Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| POH Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| POSL Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| POSY Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| POR Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| POC Score | `ceil(100 / 7)` | ~14-15% | 0-15 points |
-| Yapper Score | Remainder | ~15-16% | 0-16 points |
-| **Total VRS** | **100%** | **100%** | **0-100 points** |
-
-### Yapper Social Score
-
-**Yapper** is an external social reputation metric from the Yapper platform that measures engagement and influence on Twitter/X. It's integrated into VRS as the seventh component:
-
-- **Data Source:** Yapper API (yapper.io)
-- **Metric:** Total Yapper points earned
-- **Cap:** Configurable via `yap.yaml` (typically ~1000-10000)
-- **Scoring:** Logarithmic scaling similar to numerical properties
-- **Update Frequency:** Automatically refreshed every 4 hours via scheduled job
-
-### Example VRS Calculation
-
-**User Profile:**
-- POA: 70 points (missing Instagram) × 14% = 9.8
-- POH: 85 points (has 4/5 platforms) × 14% = 11.9
-- POSL: 45 points (GitHub only) × 14% = 6.3
-- POSY: 60 points (Twitter + LinkedIn) × 14% = 8.4
-- POR: 0 points (no financial attestations) × 14% = 0
-- POC: 55 points (Reddit + Medium) × 14% = 7.7
-- Yapper: 80 points × 16% = 12.8
-
-**Total VRS = 9.8 + 11.9 + 6.3 + 8.4 + 0 + 7.7 + 12.8 = 56.9 points**
-
-### VRS Score Interpretation
-
-| VRS Range | Tier | Interpretation |
-|-----------|------|----------------|
-| 80-100 | Elite | Highly verified across all dimensions with strong coverage |
-| 60-79 | Advanced | Well-established presence with good multi-platform verification |
-| 40-59 | Intermediate | Moderate verification with room for expansion |
-| 20-39 | Emerging | Limited verification, early stage participation |
-| 0-19 | Minimal | Very limited or single-dimension verification |
-
-### Privacy & Zero-Knowledge Proofs
-
-**What VRS Reveals:**
-- Your aggregate score across dimensions (0-100)
-- Which platforms you've verified (schema IDs)
-- Your relative ranking position
-
-**What VRS Keeps Private:**
-- Exact values (follower counts, account balances, etc.)
-- Personal identifiable information (names, emails, addresses)
-- Specific transaction details or private account data
-
-All attestations use **zkPass zero-knowledge proof technology**, meaning validators can verify claims without accessing underlying private data. For example, a POR attestation proves "user has >$5000 in Binance" without revealing the exact amount.
-
----
-
-## Summary
-
-The **Verifiable Reputation Score (VRS)** is a comprehensive, privacy-preserving framework that:
-
-✅ **Measures multi-dimensional reputation** across 6 core areas of digital identity
-✅ **Incentivizes platform diversity** through coverage-penalty mechanisms
-✅ **Preserves user privacy** via zero-knowledge proof attestations
-✅ **Prevents gaming** by requiring balanced contributions across dimensions
-✅ **Provides verifiable credentials** for zkPass Pre-TGE reputation campaign
-
-By participating in VRS, users build a holistic, verifiable reputation that reflects their authenticity, contributions, and engagement across the broader digital ecosystem—all while maintaining control over their private data.
