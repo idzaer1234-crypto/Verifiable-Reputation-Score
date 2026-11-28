@@ -220,40 +220,7 @@ The table below summarizes the platforms applicable to the POA dimension, derive
 | **Tumblr** | POC | Blogging and creative expression |
 | **Unsplash** | POC | Photography and visual content |
 
-> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all dimensions (POA, POH, POSL, POSY, POC) must reference this table. This table contains 22 platforms across 5 core dimensions (POA, POH, POSL, POSY, POC). Yapper is the 7th separate component that integrates Twitter/X engagement scores via the Yapper API, distinct from the 5 dimension tables above.
-
-### Platform-to-Dimension Mapping
-
-| Platform | Used In Dimensions | Notes |
-|----------|-------------------|-------|
-| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
-| **Discord** | POA | Community engagement verification |
-| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
-| **Binance** | POH, POR | KYC + account age (POH), Asset value (POR) |
-| **OKX** | POH, POR | KYC + account age (POH), Asset value (POR) |
-| **Coinbase** | POH | KYC verification only |
-| **Kraken** | POR | Financial solvency only |
-| **PayPal** | POR | Traditional finance solvency |
-| **LinkedIn** | POH, POSY | Account verification (POH), Connections (POSY) |
-| **Facebook** | POH | Identity verification only |
-| **GitHub** | POSL | Code contributions and verified repositories |
-| **Duolingo** | POSL | Learning consistency |
-| **Kaggle** | POSL | Data science expertise |
-| **Stack Overflow** | POSL | Technical community reputation |
-| **LeetCode** | POSL | Algorithm problem-solving |
-| **TikTok** | POSY | Social media presence |
-| **YouTube** | POSY | Content creator metrics |
-| **Medium** | POC | Long-form content creation |
-| **Reddit** | POC | Community contributions |
-| **Quora** | POC | Q&A contributions |
-| **Tumblr** | POC | Blogging and creative expression |
-| **Unsplash** | POC | Photography and visual content |
-
-> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all dimensions (POA, POH, POSL, POSY, POC) must reference this table. The POA-specific summary above is derived from this table and should not be used as the primary reference for dimensions other than POA.
-
----
-
-## POH - Proof of Humanity
+> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all VRS dimensions (POA, POH, POSL, POSY, **POR**, POC) must reference this table. This table contains 22 platforms across **6 core dimensions** (POA, POH, POSL, POSY, **POR**, POC). **Yapper is the 7th separate component** that integrates Twitter/X engagement scores via the Yapper API, distinct from the 6 dimension tables above.
 
 **Alpha:** 1.2 (lower penalty encourages diverse verification methods)
 
