@@ -112,68 +112,72 @@ Each dimension has a unique **alpha value** that determines the strength of the 
 
 **Alpha:** 1.6 (higher penalty for missing data sources)
 
-**Purpose:** Verifies user attention and engagement with zkPass by checking if users follow or join zkPass official channels across verified platforms. This dimension rewards balanced participation across multiple platforms.
+**Purpose:** Verifies user attention and engagement with zkPass by checking if users follow or join zkPass official channels. This dimension rewards balanced participation across multiple verified platforms.
 
-**Verification Method:** Users must provide zkPass-zero-knowledge proofs demonstrating affiliation with official channels. Each platform's verification is independent but contributes to the overall POA score.
+> **Note:** The verification methods described below represent proposed requirements based on the VRS framework design. Actual zkPass attestation schemas, data providers, and proof circuits are implementation-specific and should be linked from the associated zkPass integration layer. See the [Platform Reference](#platform-reference-section) for the complete canonical platform map.
 
 ### Cross-Datasource Weights
 
 | Platform | Dimension Weight | Feature Count | Penalty if Missing |
 |----------|-----------------|---------------|-------------------|
-| Twitter (X) | 40% | 1 (Follow) | Reduces aggregated score weighted by Alpha |
-| Discord | 40% | 1 (Join server) | Reduces aggregated score weighted by Alpha |
-| Instagram | 20% | 1 (Follow) | Reduces aggregated score weighted by Alpha |
+| Twitter (X) | 40% | 1 (Follow) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
+| Discord | 40% | 1 (Join server) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
+| Instagram | 20% | 1 (Follow) | Contributes 0 to aggregated score; coverage penalty applied on remaining weight |
 
-**Alpha Factor:** 1.6 controls the coverage-penalty severity. When users miss platforms, the final score is multiplied by `^(Alpha-1)`, creating a non-linear penalty for incomplete coverage.
+**Alpha Factor:** 1.6 controls the coverage-penalty severity. The complete penalty expression is: `coverage^(alpha - 1)`, where `coverage` is the sum of weights for all attested platforms (as decimals in [0,1]). When all three platforms are attested, coverage = 1.0 and no penalty applies.
 
 ### Platform-Specific Properties & Internal Weights
+
+> **Implementation Status:** The following property definitions are proposed framework requirements. Actual zkPass proof circuits, attestation schemas, and data provider integrations are outside the scope of this specification and should be developed/configured in the connected zkPass implementation layer.
 
 #### Twitter (X) - 40% of POA
 | Property | Type | Internal Weight | Description |
 |----------|------|----------------|-------------|
 | Following zkPass official account | Boolean | 100% | User is following `@zkPass` on Twitter/X |
 
-**Verification:** Provide zkPass proof of following `@zkPass` account. Screenshots alone are insufficient - must use zkPass-verified attestation.
+**Verification (Proposed):** Provide zkPass proof of following `@zkPass` account. Actual attestation circuit and query definition should be implemented in the zkPass connector for Twitter. See [zkPass platform integrations](https://zkpass.xyz/integrations) for reference architectures.
 
 #### Discord - 40% of POA
 | Property | Type | Internal Weight | Description |
 |----------|------|----------------|-------------|
 | Member of zkPass server | Boolean | 100% | User has joined the official zkPass Discord server |
 
-**Verification:** Provide zkPass proof of server membership with readable role/permissions confirming zkPass affiliation.
+**Verification (Proposed):** Provide zkPass proof of server membership with readable role/permissions confirming zkPass affiliation. Role/permission checks should be implemented via the zkPass Discord connector.
 
 #### Instagram - 20% of POA
 | Property | Type | Internal Weight | Description |
 |----------|------|----------------|-------------|
 | Following zkPass official account | Boolean | 100% | User is following `@zkpass` on Instagram |
 
-**Verification:** Provide zkPass proof of following the official `@zkpass` account. Handle must be exact match (case-insensitive).
+**Verification (Proposed):** Provide zkPass proof of following the official `@zkpass` account. Handle must be exact match (case-insensitive). Instagram handle validation should be implemented via the zkPass Instagram connector.
 
-### Coverage Penalty Calculation
+### Coverage Penalty Calculation (Consistent Convention)
 
-The POA score applies a coverage penalty when not all platforms are attested:
+The POA score applies a coverage penalty when not all platforms are attested. **Convention: all weights are decimals in [0,1], and coverage is the sum of attested platform weights.**
 
-1. **Calculate aggregated platform scores:** Sum of (platform score × platform weight) for all attested platforms
-2. **Calculate weighted coverage percentage:** (Sum of platform weights for attested platforms ÷ 100%) × 100
-3. **Apply penalty:** `Aggregated Score × (Weighted Coverage)^(Alpha-1) × 100`
-4. **Maximum score:** 100 points (achieved when all platforms attested = 100% coverage)
+1. **Calculate aggregated platform score:** Sum of (platform score × platform weight) for all attested platforms, where platform score ∈ [0,1] (e.g., 100% following = 1.0)
+2. **Calculate coverage:** Sum of platform weights for all attested platforms. Maximum coverage = 1.0 (100%) when all platforms attested.
+3. **Apply penalty:** `Aggregated Score × coverage^(alpha - 1) × 100`
+   - When coverage = 1.0: penalty = 1.0^(1.6-1) = 1.0 (no penalty)
+   - When coverage < 1.0: penalty reduces the score non-linearly
+4. **Maximum score:** 100 points (achieved when all platforms attested and coverage = 1.0)
 
-**Example - Missing Instagram:**
-- Twitter: 100% × 40% = 0.40
-- Discord: 100% × 40% = 0.40
-- Instagram: Not attested (20% weight missing)
+**Example - Missing Instagram (coverage = 0.40 + 0.40 = 0.80):**
+- Twitter: Score 1.0 × Weight 0.40 = 0.40
+- Discord: Score 1.0 × Weight 0.40 = 0.40
+- Instagram: Not attested (weight 0.20 missing)
 - Aggregated Score = 0.40 + 0.40 = 0.80
-- Weighted Coverage = 80% (missing Instagram's 20%)
-- Coverage Penalty = 0.8^(1.6-1) = 0.8^0.6 ≈ 0.87
+- Coverage = 0.80 (missing Instagram's 0.20)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
 - **Final POA Score = 0.80 × 0.87 × 100 = 70 points**
 
-**Example - All Platforms Attested:**
+**Example - All Platforms Attested (coverage = 0.40 + 0.40 + 0.20 = 1.00):**
 - Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
-- Weighted Coverage = 100%
-- Coverage Penalty = 1.0^0.6 = 1.0 (no penalty)
-- **Final POA Score = 1.00 × 1.0 × 100 = 100 points**
+- Coverage = 1.00
+- Coverage Penalty = 1.00^(1.6-1) = 1.00^0.6 = 1.0 (no penalty)
+- **Final POA Score = 1.00 × 1.00 × 100 = 100 points**
 
-### Platform Reference
+### Platform Reference (Canonical - Repository Global Table)
 
 | Platform | Used In Dimensions | Notes |
 |----------|-------------------|-------|
@@ -181,6 +185,8 @@ The POA score applies a coverage penalty when not all platforms are attested:
 | **Discord** | POA | Community engagement verification |
 | **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
 | **Binance** | POH, POR | KYC + account age (POH), Asset value (POR) |
+
+> **Important:** The POA-specific platform list above is derived from the repository's global Platform Reference table. Do not duplicate or replace the canonical table - any platform-to-dimension mappings should reference this global structure.
 
 ---
 
