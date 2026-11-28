@@ -179,18 +179,6 @@ The POA score applies a coverage penalty when not all platforms are attested. **
 
 ### POA Platform Summary (Derived from Canonical Global Table)
 
-The table below summarizes the platforms applicable to the POA dimension, derived from the repository's **canonical global platform reference** located in the Scoring Methodology section.
-
-| Platform | Used In Dimensions | Notes |
-|----------|-------------------|-------|
-| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
-| **Discord** | POA | Community engagement verification |
-| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
-
-> **Note:** This is a POA-specific summary. The complete canonical global platform reference (including POH, POR, POC dimensions and all platforms) is provided in the Scoring Methodology section beginning at "Step 3: Dimension Scoring (Cross-Datasource Weights)". Any platform-to-dimension mappings for other dimensions should reference that canonical table.
-
-### POA Platform Summary (Derived from Canonical Global Table)
-
 The table below summarizes the platforms applicable to the POA dimension, derived from the repository's **canonical global platform reference** located in the "## Platform Reference" section at the end of this document.
 
 | Platform | Used In Dimensions | Notes |
@@ -204,6 +192,35 @@ The table below summarizes the platforms applicable to the POA dimension, derive
 --- 
 
 ## Platform Reference
+
+### Platform-to-Dimension Mapping
+
+| Platform | Used In Dimensions | Notes |
+|----------|-------------------|-------|
+| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
+| **Discord** | POA | Community engagement verification |
+| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
+| **Binance** | POH, POR | KYC + account age (POH), Asset value (POR) |
+| **OKX** | POH, POR | KYC + account age (POH), Asset value (POR) |
+| **Coinbase** | POH | KYC verification only |
+| **Kraken** | POR | Financial solvency only |
+| **PayPal** | POR | Traditional finance solvency |
+| **LinkedIn** | POH, POSY | Account verification (POH), Connections (POSY) |
+| **Facebook** | POH | Identity verification only |
+| **GitHub** | POSL | Code contributions and verified repositories |
+| **Duolingo** | POSL | Learning consistency |
+| **Kaggle** | POSL | Data science expertise |
+| **Stack Overflow** | POSL | Technical community reputation |
+| **LeetCode** | POSL | Algorithm problem-solving |
+| **TikTok** | POSY | Social media presence |
+| **YouTube** | POSY | Content creator metrics |
+| **Medium** | POC | Long-form content creation |
+| **Reddit** | POC | Community contributions |
+| **Quora** | POC | Q&A contributions |
+| **Tumblr** | POC | Blogging and creative expression |
+| **Unsplash** | POC | Photography and visual content |
+
+> **Important:** This is the **authoritative canonical platform reference** for the entire VRS repository. All platform-to-dimension mappings across all dimensions (POA, POH, POSL, POSY, POC) must reference this table. This table contains 22 platforms across 5 core dimensions (POA, POH, POSL, POSY, POC). Yapper is the 7th separate component that integrates Twitter/X engagement scores via the Yapper API, distinct from the 5 dimension tables above.
 
 ### Platform-to-Dimension Mapping
 
