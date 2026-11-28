@@ -177,6 +177,18 @@ The POA score applies a coverage penalty when not all platforms are attested. **
 - Coverage Penalty = 1.00^(1.6-1) = 1.00^0.6 = 1.0 (no penalty)
 - **Final POA Score = 1.00 × 1.00 × 100 = 100 points**
 
+### POA Platform Summary (Derived from Canonical Global Table)
+
+The table below summarizes the platforms applicable to the POA dimension, derived from the repository's **canonical global platform reference** located in the Scoring Methodology section.
+
+| Platform | Used In Dimensions | Notes |
+|----------|-------------------|-------|
+| **Twitter (X)** | POA, POSY | High weight in both - primary social platform |
+| **Discord** | POA | Community engagement verification |
+| **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
+
+> **Note:** This is a POA-specific summary. The complete canonical global platform reference (including POH, POR, POC dimensions and all platforms) is provided in the Scoring Methodology section beginning at "Step 3: Dimension Scoring (Cross-Datasource Weights)". Any platform-to-dimension mappings for other dimensions should reference that canonical table.
+
 ### Platform Reference (Canonical - Repository Global Table)
 
 | Platform | Used In Dimensions | Notes |
@@ -185,8 +197,12 @@ The POA score applies a coverage penalty when not all platforms are attested. **
 | **Discord** | POA | Community engagement verification |
 | **Instagram** | POA, POSY | Following zkPass (POA), Follower count (POSY) |
 | **Binance** | POH, POR | KYC + account age (POH), Asset value (POR) |
+| **GitHub** | POSL | Code contributions and verified repositories |
+| **Reddit** | POC | Content creation and community engagement |
+| **Medium** | POC | Published articles and stories |
+| **YouTube** | POA, POSY | Video content and channel engagement |
 
-> **Important:** The POA-specific platform list above is derived from the repository's global Platform Reference table. Do not duplicate or replace the canonical table - any platform-to-dimension mappings should reference this global structure.
+> **Important:** The complete canonical global platform reference above supersedes any POA-specific summaries. All platform-to-dimension mappings must reference this complete table for consistency across the VRS framework.
 
 ---
 
@@ -487,13 +503,24 @@ Dimension Score = Aggregated Score × (Coverage Penalty) × 100
 **Formula:** `Aggregated Score = Σ(Platform Score × Cross-Datasource Weight)` for all platforms with attestations
 
 **Where:**
-- **Cross-Datasource Weight** = The dimension weight assigned to each platform
-- **Coverage Penalty** = (Weighted Coverage)^(alpha - 1)
-- **Weighted Coverage** = Sum of cross-datasource weights for platforms with attestations
+- **Cross-Datasource Weight** = The dimension weight assigned to each platform (decimal in [0,1])
+- **Weighted Coverage** = Sum of cross-datasource weights for platforms with attestations. Maximum = 1.0 (100%) when all platforms attested.
+- **Coverage Penalty** = `Weighted Coverage^(alpha - 1)`
+  - When Weighted Coverage = 1.0: penalty = 1.0 (no penalty)
+  - When Weighted Coverage < 1.0: penalty reduces the score non-linearly
 - **Alpha** = Penalty exponent (dimension-specific, ranges from 1.2 to 1.6)
 
-> **Cross-datasource weights** must sum to 100% within each dimension.
+> **Cross-datasource weights** must sum to 1.0 (100%) within each dimension when all platforms are accounted for. Example: Twitter 0.40 + Discord 0.40 + Instagram 0.20 = 1.0.
 
+**Example - Missing Instagram (Weighted Coverage = 0.40 + 0.40 = 0.80):**
+- Aggregated Score = 0.40 + 0.40 = 0.80 (Twitter + Discord contributions)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
+- **Dimension Score = 0.80 × 0.87 × 100 = 70 points**
+
+**Example - All Platforms Attested (Weighted Coverage = 0.40 + 0.40 + 0.20 = 1.00):**
+- Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
+- Coverage Penalty = 1.00^(1.6-1) = 1.00^0.6 = 1.0 (no penalty)
+- **Dimension Score = 1.00 × 1.00 × 100 = 100 points**
 ### Why the Penalty Matters
 The penalty encourages users to provide attestations across **multiple platforms** rather than focusing on just one. Higher alpha = stronger penalty for incomplete coverage.
 
@@ -511,19 +538,19 @@ The penalty encourages users to provide attestations across **multiple platforms
 **Step 2 - Dimension Scoring (using cross-datasource weights):**
 - Twitter Platform Score: 100% × Cross-Datasource Weight: 40% = 0.40
 - Discord Platform Score: 100% × Cross-Datasource Weight: 40% = 0.40
-- Instagram: Not attested (would be 20%)
+- Instagram: Not attested (weight 0.20 missing)
 
-**Step 3 - Apply Coverage Penalty:**
+**Step 3 - Apply Coverage Penalty (consistent decimal convention):**
 - Aggregated Score = 0.40 + 0.40 = 0.80
-- Weighted Coverage = 40% + 40% = 80% (missing Instagram's 20%)
-- Coverage Penalty = 0.8^(1.6-1) = 0.8^0.6 ≈ 0.87
+- Weighted Coverage = 0.40 + 0.40 = 0.80 (missing Instagram's 0.20)
+- Coverage Penalty = 0.80^(1.6-1) = 0.80^0.6 ≈ 0.87
 - **Final POA Score = 0.80 × 0.87 × 100 = 70 points**
 
 **If all three platforms were attested:**
 - Aggregated Score = 0.40 + 0.40 + 0.20 = 1.00
-- Weighted Coverage = 100%
-- Coverage Penalty = 1.0^0.6 = 1.0 (no penalty)
-- **Final POA Score = 1.00 × 1.0 × 100 = 100 points**
+- Weighted Coverage = 1.00
+- Coverage Penalty = 1.00^0.6 = 1.0 (no penalty)
+- **Final POA Score = 1.00 × 1.00 × 100 = 100 points**
 
 ---
 
